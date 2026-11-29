@@ -3,6 +3,7 @@ from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from prometheus_fastapi_instrumentator import Instrumentator
 from .db import db
 from .routers import auth, orders, pro_applications, rentals, requests, users
 from .security import hash_password
@@ -28,6 +29,8 @@ app.add_middleware(
 )
 for r in (auth, users, requests, orders, rentals, pro_applications):
     app.include_router(r.router)
+
+Instrumentator().instrument(app).expose(app)
 
 
 @app.get("/health", tags=["meta"])
