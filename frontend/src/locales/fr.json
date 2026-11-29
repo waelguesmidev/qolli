@@ -1,0 +1,6 @@
+{"nav":{"home":"Accueil","explore":"Explorer","pro":"Devenir professionnel","about":"À propos","login":"Connexion","register":"Créer un compte"},
+"hero":{"title":"Tous les services dont vous avez besoin, au même endroit.","service":"Que cherchez-vous ?","city":"Ville","go":"Rechercher","note":"Données de démonstration : aucun service réel n'est encore connecté."},
+"cats":{"title":"Six familles de services","beauty":{"n":"Beauté","d":"Coiffeurs, barbiers, salons et rendez-vous."},"health":{"n":"Santé","d":"Médecins, spécialistes et prise de rendez-vous."},"food":{"n":"Restauration","d":"Restaurants, menus et commande à emporter."},"home":{"n":"Maison","d":"Plombiers, électriciens, peintres et réparations."},"mobility":{"n":"Mobilité","d":"Covoiturage et trajets disponibles."},"rental":{"n":"Location","d":"Voitures, appartements et maisons."}},
+"status":{"available":"Disponible","pilot":"Pilote","soon":"Bientôt"},
+"page":{"soon":"Cette section sera construite dans la phase 2.","back":"Retour à l'accueil"},
+"theme":{"light":"Clair","dark":"Sombre","system":"Système"}}
