@@ -1,42 +1,43 @@
-# QOLLI : mini-projet DevOps (Docker Compose)
+# QOLLI
 
-Application web en trois parties, lancée avec une seule commande :
-- **frontend** : React + Vite, servi par nginx (http://localhost:5173)
-- **backend** : API REST FastAPI avec CRUD (http://localhost:8000/docs)
-- **mongo** : base MongoDB (image officielle), données dans un volume
+Application web de services : frontend React (Vite, TypeScript), API FastAPI, base MongoDB. Le tout est conteneurisé avec Docker Compose.
 
-## Structure du dépôt
-    backend/        code FastAPI (app/, requirements.txt) + Dockerfile
-    frontend/       code React (src/, package.json) + Dockerfile + nginx.conf
-    docker-compose.yml
-    docker-compose.monitoring.yml   (bonus : Prometheus + Grafana)
-    monitoring/prometheus.yml
-    .github/workflows/ci.yml        (bonus : CI/CD)
-    .env.example
+## Architecture
 
-## Lancer (WSL2 Ubuntu)
-    cp .env.example .env        # puis changer JWT_SECRET et ADMIN_PASSWORD
-    docker compose up -d --build
-Ouvrir http://localhost:5173 ; connexion admin avec ADMIN_EMAIL / ADMIN_PASSWORD du fichier .env.
+| Service  | Technologie            | Port |
+|----------|------------------------|------|
+| frontend | React + Vite, nginx    | 8080 |
+| backend  | FastAPI (Python 3.12)  | 8000 |
+| mongo    | MongoDB 7              | interne |
 
-## Vérifier
-    docker compose ps                     # les 3 services doivent être "running" / "healthy"
-    docker compose logs -f backend
-    curl http://localhost:8000/health     # {"status":"ok"}
-    docker network ls                     # réseau qolli_qolli-net
-    docker volume ls                      # volume qolli_mongo_data
-    docker compose exec mongo mongosh qolli --eval "db.users.countDocuments()"
-Persistance : `docker compose down` puis `docker compose up -d` conserve les données ; `docker compose down -v` les supprime.
+Les trois services communiquent sur le réseau Docker `qolli-net`. Les données sont conservées dans le volume `mongo_data`.
 
-## Bonus : monitoring
-    docker compose -f docker-compose.yml -f docker-compose.monitoring.yml up -d
-Prometheus : http://localhost:9090 (Status > Targets) ; Grafana : http://localhost:3000 (admin / GRAFANA_PASSWORD).
-Dans Grafana : Connections > Data sources > Prometheus, URL http://prometheus:9090.
+## Lancer le projet (WSL2 / Ubuntu)
 
-## Bonus : CI/CD
-Le fichier `.github/workflows/ci.yml` compile le backend et le frontend, construit les trois conteneurs, teste /health et la page d'accueil, puis (si la variable de dépôt PUBLISH_IMAGES = true et les secrets DOCKERHUB_USERNAME / DOCKERHUB_TOKEN existent) publie les images sur Docker Hub.
+```bash
+git clone git@github.com:waelguesmidev/qolli.git
+cd qolli
+cp .env.example .env     # puis adapter les valeurs
+docker compose up -d --build
+```
 
-## Travail Git conseillé
-    git switch -c feature/docker       # une branche par sujet
-    git add . && git commit -m "Ajout des Dockerfiles et de docker-compose.yml"
-    git push -u origin feature/docker  # puis Pull Request sur GitHub, fusion dans main
+- Application : http://localhost:8080
+- API : http://localhost:8000/health
+
+## Commandes utiles
+
+```bash
+docker compose ps
+docker compose logs backend --tail 20
+docker compose down        # arrêter (les données sont conservées)
+```
+
+## CI/CD
+
+Le workflow GitHub Actions (`.github/workflows/ci.yml`) vérifie le backend, construit le frontend et lance un test de démarrage complet avec Docker Compose à chaque push et Pull Request.
+
+## Monitoring (bonus)
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.monitoring.yml up -d
+```
